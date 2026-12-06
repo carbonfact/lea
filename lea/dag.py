@@ -86,7 +86,7 @@ class DAGOfScripts(graphlib.TopologicalSorter):
             # * `git+` will select all the modified views, and their descendants.
             # * `+git` will select all the modified views, and their ancestors.
             # * `+git+` will select all the modified views, with their ancestors and descendants.
-            if m := re.match(r"(?P<ancestors>\+?)git(?P<descendants>\+?)", query):
+            if m := re.fullmatch(r"(?P<ancestors>\+?)git(?P<descendants>\+?)", query):
                 include_ancestors = include_ancestors or m.group("ancestors") == "+"
                 include_descendants = include_descendants or m.group("descendants") == "+"
                 for table_ref in list_table_refs_that_changed(
