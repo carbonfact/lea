@@ -126,12 +126,12 @@ class SQLScript:
 
     @functools.cached_property
     def expressions(self) -> list[sqlglot.expressions.Expr]:
-        return list(
-            filter(
-                None,
-                sqlglot.parse(self.code, dialect=self.sql_dialect.sqlglot_dialect),
-            )
-        )
+        return [
+            expression
+            for expression in sqlglot.parse(self.code, dialect=self.sql_dialect.sqlglot_dialect)
+            # A comment after a semicolon is parsed as a Semicolon expression, not a statement
+            if expression is not None and not isinstance(expression, sqlglot.expressions.Semicolon)
+        ]
 
     @property
     def header_statements(self) -> list[str]:
