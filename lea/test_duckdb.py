@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from lea.conductor import Session
+from lea.dag import DAGOfScripts
 from lea.databases import DuckDBClient, TableStats
 from lea.dialects import DuckDBDialect
 from lea.scripts import Script, TableRef
@@ -316,3 +317,17 @@ def test_incremental_field_but_no_incremental_table_selected_and_yet_dependency_
         )
         """,
     )
+
+
+@pytest.mark.parametrize("query", ["github.stars", "+github.stars", "github.stars+", "github/"])
+def test_select_name_starting_with_git(tmp_path, query):
+    (tmp_path / "github").mkdir()
+    (tmp_path / "github" / "stars.sql").write_text("SELECT 1 AS n")
+    dag = DAGOfScripts.from_directory(
+        scripts_dir=tmp_path,
+        sql_dialect=DuckDBDialect(),
+        dataset_name="read",
+        project_name=None,
+    )
+
+    assert dag.select(query) == {TableRef("read", ("github",), "stars", None)}
